@@ -1,0 +1,139 @@
+Tutorial: Installing openEMS on Ubuntu (Complete Setup)
+=============================================================
+
+This guide explains how to install and configure openEMS, CSXCAD, Hyp2Mat, and CTB on Ubuntu (22.04 → 24.10), including all system dependencies, Python environment, and bash configuration.
+
+-------------------------------------------------------------
+1. Install System Dependencies
+-------------------------------------------------------------
+
+Run the following command to install all required libraries and development tools:
+
+sudo apt update && sudo apt install -y \
+  build-essential cmake pkg-config \
+  git g++ gcc \
+  make automake libtool \
+  libfftw3-dev libhdf5-dev hdf5-tools \
+  libboost-all-dev libtinyxml-dev libxml2-dev \
+  libcgal-dev libcgal-qt5-dev libgmp-dev \
+  libmpfr-dev libeigen3-dev qtbase5-dev \
+  qttools5-dev-tools qtchooser qt5-qmake \
+  qtbase5-dev-tools qt6-base-dev qt6-tools-dev \
+  qt6-l10n-tools libqt5opengl5-dev libqt6opengl6-dev \
+  libqwt-qt5-dev libvtk9-dev libvtk9-qt-dev \
+  nlohmann-json3-dev python3 python3-dev \
+  python3-pip python3-venv python3-numpy \
+  python3-scipy python3-matplotlib python3-h5py \
+  python3-setuptools cython3 octave \
+  octave-control octave-signal octave-io \
+  gengetopt help2man groff \
+  bison flex libx11-dev \
+  libreadline-dev \
+  gengetopt help2man groff pod2pdf bison flex libhpdf-dev libtool
+
+
+This installs:
+- All openEMS and CSXCAD dependencies
+- Full Qt, VTK, Boost, and CGAL frameworks
+- Octave with signal/control/IO toolboxes (optional)
+- Python scientific environment for openEMS Python API
+
+-------------------------------------------------------------
+2. Install Python 3.11
+-------------------------------------------------------------
+
+Even though Ubuntu includes Python 3.x, install Python 3.11 explicitly for compatibility:
+
+sudo apt update
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install -y python3.11 python3.11-venv python3.11-dev
+
+-------------------------------------------------------------
+3. Create and Activate a Python Virtual Environment
+-------------------------------------------------------------
+
+python3.11 -m venv ~/.myenv
+source ~/.myenv/bin/activate
+
+Your shell prompt should now show (.myenv) — meaning the environment is active.
+
+-------------------------------------------------------------
+4. Install Required Python Packages (inside .myenv)
+-------------------------------------------------------------
+
+pip install --upgrade pip setuptools wheel
+pip install numpy scipy matplotlib pandas h5py cython tqdm scikit-rf gdspy ipython jupyterlab pyqt5 pyqt6 sympy seaborn plotly numba pyyaml lxml requests
+
+-------------------------------------------------------------
+5. Build and Install openEMS
+-------------------------------------------------------------
+
+cd ~/Downloads
+git clone --recursive https://github.com/thliebig/openEMS-Project.git
+cd openEMS-Project
+./update_openEMS.sh ~/opt/openEMS --with-hyp2mat --with-CTB --python
+
+-------------------------------------------------------------
+6. Configure Your Environment (Edit ~/.bashrc)
+-------------------------------------------------------------
+
+nano ~/.bashrc
+
+Add this block at the end of the file:
+
+# ─────────────────────────────────────────────
+# Custom environment setup for openEMS & IHP PDK
+# ─────────────────────────────────────────────
+
+# --- IHP Open PDK ---
+export PDK_ROOT=$HOME/IHP-Open-PDK
+export PDK=ihp-sg13g2
+
+# --- openEMS and related tools ---
+export PATH=$PATH:$HOME/opt/openEMS/bin
+
+# --- Always activate my custom Python environment ---
+if [ -d "$HOME/.myenv" ]; then
+    source "$HOME/.myenv/bin/activate"
+fi
+
+# --- Custom tool installs ---
+export PATH=$PATH:$HOME/opt/XyceInstall/Serial/bin
+export PATH=$PATH:$HOME/opt/openvaf
+export PATH=$PATH:$HOME/opt/ngspice44.2/bin
+export PATH=$PATH:$HOME/.myenv/bin:$PATH
+
+# --- Xyce plugin path for IHP PDK ---
+export XYCE_PLUGIN_PATH=$PDK_ROOT/$PDK/libs.tech/xyce/plugins
+
+Save (Ctrl + O, Enter) and exit (Ctrl + X), then reload:
+
+source ~/.bashrc
+
+-------------------------------------------------------------
+7. Verify Installation
+-------------------------------------------------------------
+
+which openEMS
+openEMS --version
+
+which python
+pip list | grep openEMS
+
+-------------------------------------------------------------
+8. Run a Python openEMS Tutorial
+-------------------------------------------------------------
+
+cd ~/Downloads/openEMS-Project/openEMS/python/Tutorials
+python3 Bent_Patch_Antenna.py
+
+-------------------------------------------------------------
+Setup Complete!
+-------------------------------------------------------------
+
+You now have:
+- Fully configured openEMS installation (~/opt/openEMS)
+- A clean Python 3.11 environment (~/.myenv)
+- Integrated IHP Open PDK setup
+- Working Python-based simulation environment
